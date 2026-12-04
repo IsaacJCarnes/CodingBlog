@@ -1,11 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect } from "react";
 import axios from "axios";
-import './App.css'
+import "./App.css";
 
-export const API_URL = import.meta.env.VITE_API_URL
+export const API_URL = import.meta.env.VITE_API_URL;
 
 function App() {
-
   useEffect(() => {
     const controller = new AbortController();
 
@@ -16,7 +15,7 @@ function App() {
         });
         console.log("Data ", response.data);
       } catch (err: any) {
-        if (err.name !== 'CanceledError') {
+        if (err.name !== "CanceledError") {
           console.log(err.message);
         }
       }
@@ -29,8 +28,9 @@ function App() {
 
   return (
     <>
+      <h1>Coding Blog</h1>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
