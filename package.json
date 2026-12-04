@@ -1,0 +1,25 @@
+{
+  "name": "coding-blog",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "backend": "npm run dev --prefix backend",
+    "frontend": "npm run start --prefix frontend",
+    "dev": "concurrently \"npm run backend\" \"npm run frontend\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IsaacJCarnes/CodingBlog.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/IsaacJCarnes/CodingBlog/issues"
+  },
+  "homepage": "https://github.com/IsaacJCarnes/CodingBlog#readme",
+  "description": "",
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
