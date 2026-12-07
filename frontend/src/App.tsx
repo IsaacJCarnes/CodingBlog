@@ -1,34 +1,29 @@
-import { useEffect } from "react";
-import axios from "axios";
+import { useContext } from "react";
+import { Route, Routes } from "react-router-dom";
 import "./App.css";
 
-export const API_URL = import.meta.env.VITE_API_URL;
+import DocumentTree from "./components/DocumentTree/DocumentTree";
+import { DocumentsContext, CategoriesContext } from "./context/AppProvider";
+import Header from "./components/Header/Header";
+import DocumentView from "./pages/DocumentView";
 
 function App() {
-  useEffect(() => {
-    const controller = new AbortController();
-
-    const fetchTest = async () => {
-      try {
-        const response = await axios.get(`${API_URL}/test`, {
-          signal: controller.signal,
-        });
-        console.log("Data ", response.data);
-      } catch (err: any) {
-        if (err.name !== "CanceledError") {
-          console.log(err.message);
-        }
-      }
-    };
-
-    fetchTest();
-
-    return () => controller.abort();
-  }, []);
+  const categoriesContext = useContext(CategoriesContext);
+  const categories = categoriesContext?.categories ?? [];
+  const documentsContext = useContext(DocumentsContext);
+  const documents = documentsContext?.documents ?? [];
 
   return (
     <>
-      <h1>Coding Blog</h1>
+      <aside>
+        <DocumentTree categories={categories} documents={documents} />
+      </aside>
+      <div>
+        <Header />
+        <Routes>
+          <Route path="/d/:documentId" element={<DocumentView />} />
+        </Routes>
+      </div>
     </>
   );
 }

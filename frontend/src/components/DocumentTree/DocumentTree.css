@@ -1,0 +1,11 @@
+ul{
+    list-style-type: none;
+}
+summary.disabled{
+  pointer-events: none;
+  user-select: none;
+}
+
+summary.disabled::marker{
+    content: ""
+}
