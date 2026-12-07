@@ -1,9 +1,11 @@
 import 'dotenv/config'
-
+import './config/connection.js'
 import express from 'express'
 import cors from 'cors'
+import userRoutes from "./routes/userRoutes.js"
+import categoryRoutes from "./routes/categoryRoutes.js"
+import documentRoutes from "./routes/documentRoutes.js"
 
-import './config/connection.js'
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -19,5 +21,8 @@ app.use(express.json());
 app.get('/test', (req, res) => {
     res.json({'message': 'Hello World! (from Server)'})
 })
+app.use("/", userRoutes);
+app.use("/category/", categoryRoutes)
+app.use("/document/", documentRoutes);
 
 app.listen(PORT, () => console.log(`Listening on http://localhost:${PORT}`));
