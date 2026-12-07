@@ -33,20 +33,29 @@ const DocumentTree = ({
   }
 
   return (
-    <ul>
-      {categoryChildren.map((category) => (
-        <li key={category._id}>
-          <details open>
-            <summary className={category.expandable ? '':'disabled'} tabIndex={category.expandable ? undefined : -1}>{category.hasPage ? <Link to={`/c/${category._id}`}>{category.name}</Link> : category.name}</summary>
-            <DocumentTree
-              categories={categories}
-              documents={documents}
-              parentId={category._id}
-            />
-          </details>
-        </li>
-      ))}
-    </ul>
+      <ul>
+        {categoryChildren.map((category) => (
+          <li key={category._id}>
+            <details open>
+              <summary
+                className={`${category.expandable ? "" : "disabled"} ${category.hasPage ? "" : "noLink"}`}
+                tabIndex={category.expandable ? undefined : -1}
+              >
+                {category.hasPage ? (
+                  <Link to={`/c/${category._id}`}>{category.name}</Link>
+                ) : (
+                  category.name
+                )}
+              </summary>
+              <DocumentTree
+                categories={categories}
+                documents={documents}
+                parentId={category._id}
+              />
+            </details>
+          </li>
+        ))}
+      </ul>
   );
 };
 
