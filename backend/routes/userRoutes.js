@@ -29,6 +29,7 @@ const withToken = (user) => {
 };
 
 
+
 router.post("/register", async (req, res) => {
   try {
     const user = await User.create(req.body);
@@ -65,29 +66,24 @@ router.post("/login", async (req, res) => {
   }
 });
 
-router.put("/favorites/:id", authMiddleware, async (req, res) => {
+// Adds or removes a document in the logged in user's favorites using MongoDB update operators
+const updateFavorites = (operator) => async (req, res) => {
   try {
-    const favorite = await User.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      {
-        returnDocument: "after",
-      },
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      { [operator]: { favorites: req.params.id } },
+      { returnDocument: "after" },
     );
-
-    res.json(bookmark);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    res.json(user.favorites);
   } catch (err) {
     res.status(500).json(err);
   }
-});
+};
 
-router.delete("/favorites/:id", authMiddleware, async (req, res) => {
-  try {
-    const bookmark = await Bookmark.findByIdAndDelete(req.params.id);
-    res.json({ message: "Bookmark deleted!" });
-  } catch (err) {
-    res.status(500).json(err);
-  }
-});
+router.put("/favorites/:id", authMiddleware, updateFavorites("$addToSet"));
+router.delete("/favorites/:id", authMiddleware, updateFavorites("$pull"));
 
 export default router;
