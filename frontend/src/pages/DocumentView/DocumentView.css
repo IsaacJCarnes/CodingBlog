@@ -17,40 +17,46 @@
   flex-direction: column;
   align-items: flex-end;
   gap: var(--space-1);
+  margin: calc(-1 * var(--space-2));
 }
 
 .post-content {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  overflow-x: auto;
+  overflow-x: hidden;
 }
 
 .document {
   max-width: 100%;
-  white-space: pre;
-  font-size: var(--font-size-sm);
   text-align: left;
+  white-space: pre; 
 }
 
 .codeblock {
-  width: fit-content;
+  width: 100%;
   padding: var(--space-4);
   border-radius: var(--radius-sm);
   background: var(--color-code-background);
   color: var(--color-code-text);
+  overflow-x: hidden;
+  text-overflow: ellipsis;  
+
+  font-size: var(--font-size-sm);
 }
 
 @media (min-width: 768px) {
   .document-header {
     position: relative;
-    display: block;
+    display: flex;
+    flex-direction: row;
     text-align: center;
   }
 
   .favorite-button {
+    margin: 0px;
     position: absolute;
-    top: 0px;
+    top: calc(-1 * var(--space-3));
     right: 0px;
   }
 

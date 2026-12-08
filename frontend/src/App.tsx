@@ -51,7 +51,7 @@ function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/d/:documentId" element={<DocumentView />} />
             <Route path="/c/:categoryId" element={<CategoryView />} />
-            <Route element={<AuthRoute navPath="/login" />}>
+            <Route element={<AuthRoute/>}>
               <Route path="/favorites" element={<FavoritesView />} />
             </Route>
             <Route element={<AuthRoute needsAdmin={true} />}>

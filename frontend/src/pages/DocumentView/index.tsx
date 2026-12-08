@@ -15,6 +15,7 @@ function DocumentView() {
     var contentSections = document.content.split("\\");
     var nextClass = "";
     return contentSections.map((section, index) => {
+      section = section.trim()
       //Return nextClass element if available
       if(nextClass === "url"){
         const splitAt = section.indexOf("~");
@@ -22,14 +23,14 @@ function DocumentView() {
         const second = splitAt === -1 ? "" : section.slice(splitAt + 1);
         nextClass = "";
         return <a key={`section${index}`} href={second}>{first}</a>
+      } else if(nextClass === "heading"){
+        nextClass = "";
+        return <h3 key={`section${index}`}>{section}</h3>
       }
 
       //Decide nextClass section
-      if (section == "codeblock") {
-        nextClass = "codeblock";
-        return null;
-      } else if(section == "url"){
-        nextClass = "url"
+      if (["codeblock", "url", "heading"].includes(section)) {
+        nextClass = section
         return null;
       }
       const divClass = nextClass;
@@ -38,13 +39,13 @@ function DocumentView() {
     });
   }
   return (
-    <>
+    <div className="page">
       <div className="document-header">
-        <h3>{document && document.name}</h3>
+        <h2>{document && document.name}</h2>
         {document && <FavoriteButton documentId={document._id} />}
       </div>
-      <div className="post-content">{displayContent()}</div>
-    </>
+      {displayContent()}
+    </div>
   );
 }
 
