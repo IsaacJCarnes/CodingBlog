@@ -13,7 +13,7 @@ const DocumentTree = ({
   parentId?: string;
 }) => {
   const categoryChildren = categories.filter(
-    (category) => category.categoryParent === parentId,
+    (category) => (category.categoryParent ?? undefined) === parentId,
   );
 
   if (!categoryChildren.length) {

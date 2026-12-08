@@ -11,14 +11,21 @@ export const DocumentsContext = createContext<{ documents: Document[] } | null>(
 );
 export const AuthContext = createContext<{
   isAuthenticated: boolean;
-  register: (username: string, email: string, password: string) => Promise<void>;
+  isAdmin: boolean;
+  register: (
+    username: string,
+    email: string,
+    password: string,
+  ) => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
 } | null>(null);
 
 export function AppProvider({ children }: { children?: ReactNode }) {
   const [user, setUser] = useState({});
-  const isAuthenticated = Object.keys(user).length !== 0
+  const isAuthenticated = Object.keys(user).length !== 0;
+  const isAdmin =
+    isAuthenticated && "isAdmin" in user && user.isAdmin ? true : false;
   const [categories, setCategories] = useState<Category[]>([]);
   const [documents, setDocuments] = useState<Document[]>([]);
 
@@ -88,6 +95,7 @@ export function AppProvider({ children }: { children?: ReactNode }) {
     <AuthContext.Provider
       value={{
         isAuthenticated,
+        isAdmin,
         register,
         login,
         logout,

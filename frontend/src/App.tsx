@@ -6,6 +6,9 @@ import DocumentTree from "./components/DocumentTree/DocumentTree";
 import { DocumentsContext, CategoriesContext } from "./context/AppProvider";
 import Header from "./components/Header/Header";
 import DocumentView from "./pages/DocumentView";
+import AdminEditor from "./pages/AdminEditor";
+
+import AuthRoute from "./components/AuthRoute";
 
 function App() {
   const categoriesContext = useContext(CategoriesContext);
@@ -22,6 +25,9 @@ function App() {
         <Header />
         <Routes>
           <Route path="/d/:documentId" element={<DocumentView />} />
+          <Route element={<AuthRoute needsAdmin={true} navPath="/"/>}>
+            <Route path="/admin" element={<AdminEditor />} />
+          </Route>
         </Routes>
       </div>
     </>

@@ -8,7 +8,7 @@ function Header() {
   if (!auth) {
     throw new Error("Connection with AuthProvider not established");
   }
-  const { isAuthenticated, logout } = auth;
+  const { isAuthenticated, isAdmin, logout } = auth;
   return (
     <header>
       <h1>Coding Blog</h1>
@@ -16,9 +16,11 @@ function Header() {
         <li>
           {isAuthenticated ? (
             <div>
-              <Link to="/admin">
-                <button className="custom-button">Admin</button>
-              </Link>
+              {isAdmin && (
+                <Link to="/admin">
+                  <button className="custom-button">Admin</button>
+                </Link>
+              )}
               <button className="custom-button" onClick={logout}>
                 Logout
               </button>

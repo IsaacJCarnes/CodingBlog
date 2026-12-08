@@ -1,7 +1,8 @@
 export interface Category {
   _id: string;
   name: string;
-  categoryParent?: string;
+  description?: string;
+  categoryParent?: string | null;
   hasPage: boolean;
   expandable: boolean;
 }
