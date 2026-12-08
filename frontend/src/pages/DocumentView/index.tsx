@@ -8,6 +8,7 @@ function DocumentView() {
   const documentsContext = useContext(DocumentsContext);
   const documents = documentsContext?.documents ?? [];
   const document = documents.find((value) => value._id == documentId);
+  //Function for creating structured content off string value
   function displayContent() {
     if (!document) {
       return <div>Document not found</div>;
@@ -15,8 +16,20 @@ function DocumentView() {
     var contentSections = document.content.split("\\");
     var nextClass = "";
     return contentSections.map((section, index) => {
+      //Return nextClass element if available
+      if(nextClass === "url"){
+        const index = section.indexOf("~");
+        const first = index === -1 ? section : section.slice(0, index);
+        const second = index === -1 ? "" : section.slice(index + 1);
+        return <a href={second}>{first}</a>
+      }
+
+      //Decide nextClass section
       if (section == "codeblock") {
         nextClass = "codeblock";
+        return <></>;
+      } else if(section == "url"){
+        nextClass = "url"
         return <></>;
       }
       const divClass = nextClass;
