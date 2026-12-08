@@ -62,40 +62,55 @@ function LoginRegisterModal({ onClose }: { onClose: () => void }) {
       <div className="auth-modal-content">
         <h3 id="auth-modal-title">{title}</h3>
         <form
+          className="stack"
           onSubmit={(event) => {
             event.preventDefault();
             if (!isSubmitting) submit(event.currentTarget);
           }}
         >
           {isRegistering && (
-            <label key="username">
+            <label className="field" key="username">
               Username
-              <input name="username" autoComplete="username" required />
+              <input
+                name="username"
+                className="input"
+                autoComplete="username"
+                required
+              />
             </label>
           )}
-          <label key="email">
+          <label className="field" key="email">
             Email
-            <input name="email" type="email" autoComplete="email" required />
+            <input
+              name="email"
+              className="input"
+              type="email"
+              autoComplete="email"
+              required
+            />
           </label>
-          <label key="password">
+          <label className="field" key="password">
             Password
             <input
               name="password"
+              className="input"
               type="password"
               autoComplete={isRegistering ? "new-password" : "current-password"}
               minLength={isRegistering ? 8 : undefined}
               required
             />
-            {isRegistering && <small>At least 8 characters</small>}
+            {isRegistering && (
+              <small className="hint">At least 8 characters</small>
+            )}
           </label>
           {error && (
-            <p className="auth-modal-error" role="alert">
+            <p className="message-error" role="alert">
               {error}
             </p>
           )}
           <button
             type="submit"
-            className="auth-modal-submit"
+            className="btn btn-primary"
             disabled={isSubmitting}
           >
             {isSubmitting ? "Please wait..." : title}
@@ -103,13 +118,18 @@ function LoginRegisterModal({ onClose }: { onClose: () => void }) {
         </form>
         <p className="auth-modal-switch">
           {isRegistering ? "Already have an account?" : "Need an account?"}{" "}
-          <button type="button" onClick={switchMode} disabled={isSubmitting}>
+          <button
+            type="button"
+            className="btn btn-link"
+            onClick={switchMode}
+            disabled={isSubmitting}
+          >
             {isRegistering ? "Login" : "Register"}
           </button>
         </p>
         <button
           type="button"
-          className="auth-modal-close"
+          className="btn auth-modal-close"
           aria-label="Close"
           onClick={closeModal}
         >
