@@ -11,12 +11,14 @@ export const DocumentsContext = createContext<{ documents: Document[] } | null>(
 );
 export const AuthContext = createContext<{
   isAuthenticated: boolean;
-  login: () => void;
-  logout: () => void;
+  register: (username: string, email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<void>;
+  logout: () => Promise<void>;
 } | null>(null);
 
 export function AppProvider({ children }: { children?: ReactNode }) {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [user, setUser] = useState({});
+  const isAuthenticated = Object.keys(user).length !== 0
   const [categories, setCategories] = useState<Category[]>([]);
   const [documents, setDocuments] = useState<Document[]>([]);
 
@@ -47,12 +49,48 @@ export function AppProvider({ children }: { children?: ReactNode }) {
     return () => controller.abort();
   }, []);
 
+  const register = async (username: string, email: string, password: string) => {
+    try {
+      const response = await axios.post(
+        `${API_URL}/register`,
+        { username, email, password },
+      );
+      setUser(response.data.user ?? response.data);
+    } catch (err: any) {
+      console.log(err.message);
+      throw err;
+    }
+  };
+
+  const login = async (email: string, password: string) => {
+    try {
+      const response = await axios.post(
+        `${API_URL}/login`,
+        { email, password },
+      );
+      setUser(response.data.user ?? response.data);
+    } catch (err: any) {
+      console.log(err.message);
+      throw err;
+    }
+  };
+
+  const logout = async () => {
+    try {
+      setUser({});
+    } catch (err: any) {
+      console.log(err.message);
+      throw err;
+    }
+  };
+
   return (
     <AuthContext.Provider
       value={{
         isAuthenticated,
-        login: () => setIsAuthenticated(true),
-        logout: () => setIsAuthenticated(false),
+        register,
+        login,
+        logout,
       }}
     >
       <DocumentsContext.Provider value={{ documents }}>

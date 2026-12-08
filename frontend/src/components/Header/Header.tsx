@@ -1,8 +1,10 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { Link } from "react-router-dom";
 import { AuthContext } from "../../context/AppProvider";
+import LoginRegisterModal from "../LoginRegisterModal";
 function Header() {
   const auth = useContext(AuthContext);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   if (!auth) {
     throw new Error("Connection with AuthProvider not established");
   }
@@ -22,12 +24,18 @@ function Header() {
               </button>
             </div>
           ) : (
-            <Link to="/login">
-              <button className="custom-button">Login</button>
-            </Link>
+            <button
+              className="custom-button"
+              onClick={() => setIsModalOpen(true)}
+            >
+              Login
+            </button>
           )}
         </li>
       </ul>
+      {isModalOpen && (
+        <LoginRegisterModal onClose={() => setIsModalOpen(false)} />
+      )}
     </header>
   );
 }
