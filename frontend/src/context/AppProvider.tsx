@@ -26,17 +26,15 @@ function addOrReplace<T extends { _id: string }>(items: T[], saved: T) {
     : [...items, saved];
 }
 
-function getProperty<T, K extends keyof T>(
-  obj: T,
-  key: K,
-  fallback: T[K] = obj[key],
-): T[K] {
-  return obj[key] || fallback;
-}
+const systemTheme: Theme = window.matchMedia("(prefers-color-scheme: dark)")
+  .matches
+  ? "dark"
+  : "light";
 
 export function AppProvider({ children }: { children?: ReactNode }) {
-  const { storageData, setStorageItem } = useLocalStorage();
-  const user = getProperty(storageData, "user", {});
+  const { storageData, setStorageItem, setStorageItems } = useLocalStorage();
+  const { user, token } = storageData;
+  const theme: Theme = storageData.theme ?? systemTheme;
   const [categories, setCategories] = useState<Category[]>([]);
   const [documents, setDocuments] = useState<Document[]>([]);
 
@@ -77,10 +75,23 @@ export function AppProvider({ children }: { children?: ReactNode }) {
     setDocuments((current) => addOrReplace(current, saved));
   };
 
+  // Sends the saved login token with every request
+  useEffect(() => {
+    if (token) {
+      axios.defaults.headers.common.Authorization = `Bearer ${token}`;
+    } else {
+      delete axios.defaults.headers.common.Authorization;
+    }
+  }, [token]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  // Logs in through the given route and saves the user and token
   const authenticate = async (path: string, values: object) => {
     const response = await axios.post(`${API_URL}/${path}`, values);
-    axios.defaults.headers.common.Authorization = `Bearer ${response.data.token}`;
-    setStorageItem("user", response.data.user);
+    setStorageItems({ user: response.data.user, token: response.data.token });
   };
 
   const register = (username: string, email: string, password: string) =>
@@ -89,23 +100,15 @@ export function AppProvider({ children }: { children?: ReactNode }) {
   const login = (email: string, password: string) =>
     authenticate("login", { email, password });
 
-  const logout = async () => {
-    delete axios.defaults.headers.common.Authorization;
-    setStorageItem("user", {});
-  };
+  const logout = () => setStorageItems({ user: undefined, token: undefined });
 
-  const setTheme = (newTheme: Theme) => {
-    if (!["light", "dark"].includes(newTheme)) {
-      return;
-    }
-    setStorageItem("theme", newTheme);
-  };
+  const setTheme = (newTheme: Theme) => setStorageItem("theme", newTheme);
 
   return (
     <AuthContext.Provider
       value={{
-        isAuthenticated: Object.keys(user).length !== 0,
-        isAdmin: "isAdmin" in user && user.isAdmin ? true : false,
+        isAuthenticated: Boolean(token),
+        isAdmin: Boolean(token && user?.isAdmin),
         register,
         login,
         logout,
@@ -113,18 +116,7 @@ export function AppProvider({ children }: { children?: ReactNode }) {
     >
       <DocumentsContext.Provider value={{ documents, saveDocument }}>
         <CategoriesContext.Provider value={{ categories, saveCategory }}>
-          <ThemeContext.Provider
-            value={{
-              theme: getProperty(
-                storageData,
-                "theme",
-                window.matchMedia("(prefers-color-scheme: dark)").matches
-                  ? "dark"
-                  : "light",
-              ),
-              setTheme,
-            }}
-          >
+          <ThemeContext.Provider value={{ theme, setTheme }}>
             {children}
           </ThemeContext.Provider>
         </CategoriesContext.Provider>

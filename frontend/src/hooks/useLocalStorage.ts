@@ -1,53 +1,30 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+
+type Storage = Record<string, any>;
+
+function readStorage(storageName: string): Storage {
+  try {
+    return JSON.parse(window.localStorage.getItem(storageName) ?? "{}") ?? {};
+  } catch (e: any) {
+    console.error(`Could not retrieve localStorage\n${e.message}`);
+    return {};
+  }
+}
 
 const useLocalStorage = (storageName = "storedData") => {
-  const [storage, setStorage] = useState<Record<string, any>>({});
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [storageData, setStorage] = useState(() => readStorage(storageName));
 
-  useEffect(() => {
-    try {
-      const localStorage = window.localStorage.getItem(storageName);
-      const localJson = localStorage ? JSON.parse(localStorage) : {};
-      localJson && setStorage(localJson);
-    } catch (e:any) {
-      console.error(
-        `Could not retrieve localStorage${e.message ? `\n${e.message}` : ""}`,
-      );
-    } finally {
-      setIsLoaded(true);
-    }
-  }, [storageName]);
-
-  function setStorageItem(name:any, value:any) {
+  const setStorageItems = (items: Storage) =>
     setStorage((previousStorage) => {
-      const newStorage = {
-        ...previousStorage,
-        [name]: value,
-      };
-
+      const newStorage = { ...previousStorage, ...items };
       window.localStorage.setItem(storageName, JSON.stringify(newStorage));
-
       return newStorage;
     });
-  }
 
-  function setStorageItems(items:Object) {
-    if (typeof items !== "object") {
-      console.error("setStorageItems must be called with an object");
-      return;
-    }
-    setStorage((previousStorage) => {
-      const newStorage = {
-        ...previousStorage,
-        ...items,
-      };
+  const setStorageItem = (name: string, value: any) =>
+    setStorageItems({ [name]: value });
 
-      window.localStorage.setItem(storageName, JSON.stringify(newStorage));
-
-      return newStorage;
-    });
-  }
-  return { storageData: storage, setStorageItem, setStorageItems, isLoaded };
+  return { storageData, setStorageItem, setStorageItems };
 };
 
 export default useLocalStorage;

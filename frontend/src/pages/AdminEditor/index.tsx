@@ -1,7 +1,6 @@
-import { useContext, useState } from "react";
-import AuthContext from "../../context/AuthContext";
-import CategoriesContext from "../../context/CategoriesContext";
-import DocumentsContext from "../../context/DocumentsContext";
+import { useState } from "react";
+import { useCategories } from "../../context/CategoriesContext";
+import { useDocuments } from "../../context/DocumentsContext";
 import { type Category } from "../../types";
 import { getErrorMessage } from "../../utils";
 import "./AdminEditor.css";
@@ -21,14 +20,8 @@ function getLineage(category: Category, categories: Category[]) {
 }
 
 function AdminEditor() {
-  const auth = useContext(AuthContext);
-  const categoriesContext = useContext(CategoriesContext);
-  const documentsContext = useContext(DocumentsContext);
-  if (!auth || !categoriesContext || !documentsContext) {
-    throw new Error("Connection with AppProvider not established");
-  }
-  const { categories, saveCategory } = categoriesContext;
-  const { documents, saveDocument } = documentsContext;
+  const { categories, saveCategory } = useCategories();
+  const { documents, saveDocument } = useDocuments();
 
   const [itemType, setItemType] = useState<ItemType>("category");
   const [selectedId, setSelectedId] = useState("");
@@ -36,10 +29,6 @@ function AdminEditor() {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-
-  if (!auth.isAdmin) {
-    return <p>You must be logged in as an admin to view this page.</p>;
-  }
 
   const isCategory = itemType === "category";
   const items = isCategory ? categories : documents;

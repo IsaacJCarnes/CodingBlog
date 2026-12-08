@@ -1,14 +1,11 @@
-import { useContext, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import AuthContext from "../../context/AuthContext";
+import { useAuth } from "../../context/AuthContext";
 import LoginRegisterModal from "../LoginRegisterModal";
 function Header() {
-  const auth = useContext(AuthContext);
+  const { isAuthenticated, isAdmin, logout } = useAuth();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  if (!auth) {
-    throw new Error("Connection with AuthProvider not established");
-  }
-  const { isAuthenticated, isAdmin, logout } = auth;
+
   return (
     <header>
       <h1>Coding Blog</h1>

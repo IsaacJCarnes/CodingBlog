@@ -1,14 +1,10 @@
-import { useContext, useEffect, useRef, useState } from "react";
-import AuthContext from "../../context/AuthContext"; 
+import { useEffect, useRef, useState } from "react";
+import { useAuth } from "../../context/AuthContext";
 import { getErrorMessage } from "../../utils";
 import "./LoginRegisterModal.css";
 
 function LoginRegisterModal({ onClose }: { onClose: () => void }) {
-  const auth = useContext(AuthContext);
-  if (!auth) {
-    throw new Error("Connection with AuthProvider not established");
-  }
-  const { login, register } = auth;
+  const { login, register } = useAuth();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [isRegistering, setIsRegistering] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);

@@ -1,12 +1,7 @@
-import { useContext, useEffect } from "react";
-import ThemeContext from "../../context/ThemeContext";
+import { useTheme } from "../../context/ThemeContext";
+
 function ThemeToggle() {
-  const { theme, toggleTheme, setTheme } = useContext(ThemeContext);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
-
+  const { theme, setTheme } = useTheme();
   const nextTheme = theme === "dark" ? "light" : "dark";
 
   return (

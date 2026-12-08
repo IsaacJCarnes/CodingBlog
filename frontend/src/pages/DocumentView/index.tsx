@@ -1,12 +1,10 @@
-import { useContext } from "react";
 import { useParams } from "react-router-dom";
-import DocumentsContext from "../../context/DocumentsContext";
+import { useDocuments } from "../../context/DocumentsContext";
 import "./DocumentView.css"
 
 function DocumentView() {
   const { documentId } = useParams();
-  const documentsContext = useContext(DocumentsContext);
-  const documents = documentsContext?.documents ?? [];
+  const { documents } = useDocuments();
   const document = documents.find((value) => value._id == documentId);
   //Function for creating structured content off string value
   function displayContent() {

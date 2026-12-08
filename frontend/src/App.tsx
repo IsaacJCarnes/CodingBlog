@@ -1,10 +1,9 @@
-import { useContext } from "react";
 import { Route, Routes } from "react-router-dom";
 import "./App.css";
 
 import DocumentTree from "./components/DocumentTree/DocumentTree";
-import DocumentsContext from "./context/DocumentsContext";
-import CategoriesContext from "./context/CategoriesContext";
+import { useDocuments } from "./context/DocumentsContext";
+import { useCategories } from "./context/CategoriesContext";
 import Header from "./components/Header/Header";
 import DocumentView from "./pages/DocumentView";
 import AdminEditor from "./pages/AdminEditor";
@@ -13,10 +12,8 @@ import AuthRoute from "./components/AuthRoute";
 import ThemeToggle from "./components/ThemeToggle";
 
 function App() {
-  const categoriesContext = useContext(CategoriesContext);
-  const categories = categoriesContext?.categories ?? [];
-  const documentsContext = useContext(DocumentsContext);
-  const documents = documentsContext?.documents ?? [];
+  const { categories } = useCategories();
+  const { documents } = useDocuments();
 
   return (
     <>
