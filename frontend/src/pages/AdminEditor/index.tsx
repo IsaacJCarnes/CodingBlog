@@ -1,9 +1,7 @@
 import { useContext, useState } from "react";
-import {
-  AuthContext,
-  CategoriesContext,
-  DocumentsContext,
-} from "../../context/AppProvider";
+import AuthContext from "../../context/AuthContext";
+import CategoriesContext from "../../context/CategoriesContext";
+import DocumentsContext from "../../context/DocumentsContext";
 import { type Category } from "../../types";
 import { getErrorMessage } from "../../utils";
 import "./AdminEditor.css";

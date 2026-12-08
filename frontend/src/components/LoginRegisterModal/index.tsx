@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState } from "react";
-import { AuthContext } from "../../context/AppProvider";
+import AuthContext from "../../context/AuthContext"; 
 import { getErrorMessage } from "../../utils";
 import "./LoginRegisterModal.css";
 

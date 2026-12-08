@@ -1,7 +1,6 @@
 import { useContext } from "react";
 import { useLocation, Navigate, Outlet } from "react-router-dom";
-import { AuthContext } from "../../context/AppProvider";
-
+import AuthContext from "../../context/AuthContext";
 export default function AuthRoute({ needsAdmin = false, navPath="/login" }) {
   const auth = useContext(AuthContext);
   const location = useLocation();

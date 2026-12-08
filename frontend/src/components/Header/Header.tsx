@@ -1,6 +1,6 @@
 import { useContext, useState } from "react";
 import { Link } from "react-router-dom";
-import { AuthContext } from "../../context/AppProvider";
+import AuthContext from "../../context/AuthContext";
 import LoginRegisterModal from "../LoginRegisterModal";
 function Header() {
   const auth = useContext(AuthContext);

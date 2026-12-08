@@ -1,30 +1,14 @@
 import axios from "axios";
-import { useState, createContext, useEffect, type ReactNode } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { type Category, type Document, type Theme } from "../types";
 import useLocalStorage from "../hooks/useLocalStorage";
 
+import AuthContext from "./AuthContext";
+import DocumentsContext from "./DocumentsContext";
+import CategoriesContext from "./CategoriesContext";
 import ThemeContext from "./ThemeContext";
 
 export const API_URL = import.meta.env.VITE_API_URL;
-export const CategoriesContext = createContext<{
-  categories: Category[];
-  saveCategory: (values: Omit<Category, "_id">, id?: string) => Promise<void>;
-} | null>(null);
-export const DocumentsContext = createContext<{
-  documents: Document[];
-  saveDocument: (values: Omit<Document, "_id">, id?: string) => Promise<void>;
-} | null>(null);
-export const AuthContext = createContext<{
-  isAuthenticated: boolean;
-  isAdmin: boolean;
-  register: (
-    username: string,
-    email: string,
-    password: string,
-  ) => Promise<void>;
-  login: (email: string, password: string) => Promise<void>;
-  logout: () => Promise<void>;
-} | null>(null);
 
 // Creates the item, or updates it when an id is given
 async function saveItem<T>(path: string, values: Omit<T, "_id">, id?: string) {

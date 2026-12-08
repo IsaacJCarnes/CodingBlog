@@ -3,7 +3,8 @@ import { Route, Routes } from "react-router-dom";
 import "./App.css";
 
 import DocumentTree from "./components/DocumentTree/DocumentTree";
-import { DocumentsContext, CategoriesContext } from "./context/AppProvider";
+import DocumentsContext from "./context/DocumentsContext";
+import CategoriesContext from "./context/CategoriesContext";
 import Header from "./components/Header/Header";
 import DocumentView from "./pages/DocumentView";
 import AdminEditor from "./pages/AdminEditor";

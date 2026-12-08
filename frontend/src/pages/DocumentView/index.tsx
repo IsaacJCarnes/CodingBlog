@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import { useParams } from "react-router-dom";
-import { DocumentsContext } from "../../context/AppProvider";
+import DocumentsContext from "../../context/DocumentsContext";
 import "./DocumentView.css"
 
 function DocumentView() {
