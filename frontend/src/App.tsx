@@ -1,34 +1,37 @@
-import { useEffect } from "react";
-import axios from "axios";
+import { Route, Routes } from "react-router-dom";
 import "./App.css";
 
-export const API_URL = import.meta.env.VITE_API_URL;
+import DocumentTree from "./components/DocumentTree/DocumentTree";
+import { useDocuments } from "./context/DocumentsContext";
+import { useCategories } from "./context/CategoriesContext";
+import Header from "./components/Header/Header";
+import DocumentView from "./pages/DocumentView";
+import AdminEditor from "./pages/AdminEditor";
+import CategoryView from "./pages/CategoryView";
+
+import AuthRoute from "./components/AuthRoute";
+import ThemeToggle from "./components/ThemeToggle";
 
 function App() {
-  useEffect(() => {
-    const controller = new AbortController();
-
-    const fetchTest = async () => {
-      try {
-        const response = await axios.get(`${API_URL}/test`, {
-          signal: controller.signal,
-        });
-        console.log("Data ", response.data);
-      } catch (err: any) {
-        if (err.name !== "CanceledError") {
-          console.log(err.message);
-        }
-      }
-    };
-
-    fetchTest();
-
-    return () => controller.abort();
-  }, []);
+  const { categories } = useCategories();
+  const { documents } = useDocuments();
 
   return (
     <>
-      <h1>Coding Blog</h1>
+      <aside>
+        <ThemeToggle />
+        <DocumentTree categories={categories} documents={documents} />
+      </aside>
+      <div>
+        <Header />
+        <Routes>
+          <Route path="/d/:documentId" element={<DocumentView />} />
+          <Route path="/c/:categoryId" element={<CategoryView />} />
+          <Route element={<AuthRoute needsAdmin={true} navPath="/"/>}>
+            <Route path="/admin" element={<AdminEditor />} />
+          </Route>
+        </Routes>
+      </div>
     </>
   );
 }
