@@ -13,3 +13,5 @@ export interface Document {
   content: string;
   category: string;
 }
+
+export type Theme = "light" | "dark";

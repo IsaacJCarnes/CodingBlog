@@ -1,6 +1,9 @@
 import axios from "axios";
 import { useState, createContext, useEffect, type ReactNode } from "react";
-import { type Category, type Document } from "../types";
+import { type Category, type Document, type Theme } from "../types";
+import useLocalStorage from "../hooks/useLocalStorage";
+
+import ThemeContext from "./ThemeContext";
 
 export const API_URL = import.meta.env.VITE_API_URL;
 export const CategoriesContext = createContext<{
@@ -39,11 +42,17 @@ function addOrReplace<T extends { _id: string }>(items: T[], saved: T) {
     : [...items, saved];
 }
 
+function getProperty<T, K extends keyof T>(
+  obj: T,
+  key: K,
+  fallback: T[K] = obj[key],
+): T[K] {
+  return obj[key] || fallback;
+}
+
 export function AppProvider({ children }: { children?: ReactNode }) {
-  const [user, setUser] = useState({});
-  const isAuthenticated = Object.keys(user).length !== 0;
-  const isAdmin =
-    isAuthenticated && "isAdmin" in user && user.isAdmin ? true : false;
+  const { storageData, setStorageItem } = useLocalStorage();
+  const user = getProperty(storageData, "user", {});
   const [categories, setCategories] = useState<Category[]>([]);
   const [documents, setDocuments] = useState<Document[]>([]);
 
@@ -84,51 +93,35 @@ export function AppProvider({ children }: { children?: ReactNode }) {
     setDocuments((current) => addOrReplace(current, saved));
   };
 
-  const register = async (
-    username: string,
-    email: string,
-    password: string,
-  ) => {
-    try {
-      const response = await axios.post(`${API_URL}/register`, {
-        username,
-        email,
-        password,
-      });
-      setUser(response.data.user ?? response.data);
-    } catch (err: any) {
-      console.log(err.message);
-      throw err;
-    }
+  const authenticate = async (path: string, values: object) => {
+    const response = await axios.post(`${API_URL}/${path}`, values);
+    axios.defaults.headers.common.Authorization = `Bearer ${response.data.token}`;
+    setStorageItem("user", response.data.user);
   };
 
-  const login = async (email: string, password: string) => {
-    try {
-      const response = await axios.post(`${API_URL}/login`, {
-        email,
-        password,
-      });
-      setUser(response.data.user ?? response.data);
-    } catch (err: any) {
-      console.log(err.message);
-      throw err;
-    }
-  };
+  const register = (username: string, email: string, password: string) =>
+    authenticate("register", { username, email, password });
+
+  const login = (email: string, password: string) =>
+    authenticate("login", { email, password });
 
   const logout = async () => {
-    try {
-      setUser({});
-    } catch (err: any) {
-      console.log(err.message);
-      throw err;
+    delete axios.defaults.headers.common.Authorization;
+    setStorageItem("user", {});
+  };
+
+  const setTheme = (newTheme: Theme) => {
+    if (!["light", "dark"].includes(newTheme)) {
+      return;
     }
+    setStorageItem("theme", newTheme);
   };
 
   return (
     <AuthContext.Provider
       value={{
-        isAuthenticated,
-        isAdmin,
+        isAuthenticated: Object.keys(user).length !== 0,
+        isAdmin: "isAdmin" in user && user.isAdmin ? true : false,
         register,
         login,
         logout,
@@ -136,7 +129,20 @@ export function AppProvider({ children }: { children?: ReactNode }) {
     >
       <DocumentsContext.Provider value={{ documents, saveDocument }}>
         <CategoriesContext.Provider value={{ categories, saveCategory }}>
-          {children}
+          <ThemeContext.Provider
+            value={{
+              theme: getProperty(
+                storageData,
+                "theme",
+                window.matchMedia("(prefers-color-scheme: dark)").matches
+                  ? "dark"
+                  : "light",
+              ),
+              setTheme,
+            }}
+          >
+            {children}
+          </ThemeContext.Provider>
         </CategoriesContext.Provider>
       </DocumentsContext.Provider>
     </AuthContext.Provider>

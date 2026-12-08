@@ -38,6 +38,10 @@ html, body{
   /* Code blocks */
   --color-code-background: #F0EDF5;
   --color-code-text: #40364F;
+
+  /* Theme button */
+  --theme-btn-color: blue;
+  --theme-btn-rotation: 270deg;
 }
 
 [data-theme="dark"] {
@@ -74,8 +78,14 @@ html, body{
   --color-code-background: #1D1C24;
   --color-code-text: #D6C7F3;
 
-  /* Element Defaults */
-  background: var(--color-primary);
+  /* Theme button */
+  --theme-btn-color: yellow;
+  --theme-btn-rotation: 90deg;
+}
+
+/* Element Defaults */
+body {
+  background: var(--color-background);
   color: var(--color-text);
 }
 

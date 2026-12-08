@@ -9,6 +9,7 @@ import DocumentView from "./pages/DocumentView";
 import AdminEditor from "./pages/AdminEditor";
 
 import AuthRoute from "./components/AuthRoute";
+import ThemeToggle from "./components/ThemeToggle";
 
 function App() {
   const categoriesContext = useContext(CategoriesContext);
@@ -19,6 +20,7 @@ function App() {
   return (
     <>
       <aside>
+        <ThemeToggle />
         <DocumentTree categories={categories} documents={documents} />
       </aside>
       <div>

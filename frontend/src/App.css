@@ -1,11 +1,26 @@
-aside{
-    width: 200px;
-    display: flex;
-    flex-direction: column;
-    text-align: left;
-    border: solid var(--color-border);
-    border-width: 0px 2px 0px 0px;
-    padding: 15px 0px;
+aside {
+  position: relative;
+  width: 200px;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  border: solid var(--color-border);
+  border-width: 0px 2px 0px 0px;
+  padding: 15px 0px;
+}
+
+aside .themeBtn {
+  padding: 5px;
+  margin: 5px;
+  line-height: 1;
+  color: var(--theme-btn-color);
+  rotate: var(--theme-btn-rotation);
+  position: absolute;
+  text-align: center;
+  right: 5px;
+  top: 5px;
+  display: flex;
+  gap: 0px;
 }
 
 /* Layout */
