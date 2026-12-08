@@ -22,3 +22,15 @@ export function authMiddleware(req, res, next) {
         return res.status(401).json({ message: "Invalid token!" });
     }
 }
+
+
+// Use after authMiddleware: only lets admins through
+export function adminMiddleware(req, res, next) {
+    if (!req.user?.isAdmin) {
+        return res.status(403).json({ message: "Admin access required!" });
+    }
+    next();
+}
+
+// Checks the token and then that the user is an admin
+export const requireAdmin = [authMiddleware, adminMiddleware];
