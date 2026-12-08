@@ -102,6 +102,17 @@ export function AppProvider({ children }: { children?: ReactNode }) {
 
   const logout = () => setStorageItems({ user: undefined, token: undefined });
 
+  // Ids of the logged in user's favorite documents
+  const favorites: string[] = user?.favorites ?? [];
+
+  const toggleFavorite = async (documentId: string) => {
+    const url = `${API_URL}/favorites/${documentId}`;
+    const response = favorites.includes(documentId)
+      ? await axios.delete<string[]>(url)
+      : await axios.put<string[]>(url);
+    setStorageItem("user", { ...user, favorites: response.data });
+  };
+
   const setTheme = (newTheme: Theme) => setStorageItem("theme", newTheme);
 
   return (
@@ -112,6 +123,8 @@ export function AppProvider({ children }: { children?: ReactNode }) {
         register,
         login,
         logout,
+        favorites,
+        toggleFavorite,
       }}
     >
       <DocumentsContext.Provider value={{ documents, saveDocument }}>

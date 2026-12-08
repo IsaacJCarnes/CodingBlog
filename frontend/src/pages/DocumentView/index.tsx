@@ -1,5 +1,6 @@
 import { useParams } from "react-router-dom";
 import { useDocuments } from "../../context/DocumentsContext";
+import FavoriteButton from "../../components/FavoriteButton";
 import "./DocumentView.css"
 
 function DocumentView() {
@@ -38,7 +39,10 @@ function DocumentView() {
   }
   return (
     <>
-      <h3>{document && document.name}</h3>
+      <div className="document-header">
+        <h3>{document && document.name}</h3>
+        {document && <FavoriteButton documentId={document._id} />}
+      </div>
       <div className="post-content">{displayContent()}</div>
     </>
   );

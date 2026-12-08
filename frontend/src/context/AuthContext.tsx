@@ -11,6 +11,8 @@ const AuthContext = createContext<{
   ) => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
+  favorites: string[];
+  toggleFavorite: (documentId: string) => Promise<void>;
 } | null>(null);
 
 export const useAuth = () => useRequiredContext(AuthContext);

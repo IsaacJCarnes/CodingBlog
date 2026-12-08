@@ -17,6 +17,11 @@ function Header() {
             Admin
           </Link>
         )}
+        {isAuthenticated && (
+          <Link to="/favorites" className="btn btn-secondary">
+            Favorites
+          </Link>
+        )}
         {isAuthenticated ? (
           <button type="button" className="btn btn-secondary" onClick={logout}>
             Logout

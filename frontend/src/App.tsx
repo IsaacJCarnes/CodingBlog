@@ -8,6 +8,7 @@ import Header from "./components/Header/Header";
 import DocumentView from "./pages/DocumentView";
 import AdminEditor from "./pages/AdminEditor";
 import CategoryView from "./pages/CategoryView";
+import FavoritesView from "./pages/FavoritesView";
 
 import AuthRoute from "./components/AuthRoute";
 import ThemeToggle from "./components/ThemeToggle";
@@ -27,7 +28,10 @@ function App() {
         <Routes>
           <Route path="/d/:documentId" element={<DocumentView />} />
           <Route path="/c/:categoryId" element={<CategoryView />} />
-          <Route element={<AuthRoute needsAdmin={true} navPath="/"/>}>
+          <Route element={<AuthRoute navPath="/login" />}>
+            <Route path="/favorites" element={<FavoritesView />} />
+          </Route>
+          <Route element={<AuthRoute needsAdmin={true} />}>
             <Route path="/admin" element={<AdminEditor />} />
           </Route>
         </Routes>
