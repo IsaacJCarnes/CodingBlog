@@ -1,24 +1,28 @@
-aside ul{
-    margin: 0px;
-    padding: 0px;
-    list-style-type: none;
+.sidebar ul {
+  margin: 0px;
+  padding: 0px;
+  list-style-type: none;
 }
 
-li{
-    padding-left: 15px;
+li {
+  padding-left: var(--space-4);
 }
 
-aside summary.disabled{
+.sidebar li {
+  padding-block: var(--space-1);
+}
+
+.sidebar summary.disabled {
+  padding-left: var(--space-1);
+  color: var(--color-text-muted);
   pointer-events: none;
   user-select: none;
+}
+
+.sidebar summary.noLink {
   color: var(--color-text-muted);
-  padding-left: 5px;
 }
 
-aside summary.noLink{
-    color: var(--color-text-muted)
-}
-
-aside summary.disabled::marker{
-    content: ""
+.sidebar summary.disabled::marker {
+  content: "";
 }

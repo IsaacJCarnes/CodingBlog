@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Route, Routes } from "react-router-dom";
 import "./App.css";
 
@@ -17,26 +18,47 @@ import HomePage from "./pages/HomePage";
 function App() {
   const { categories } = useCategories();
   const { documents } = useDocuments();
+  // Only used for small screens, where the sidebar is a drawer
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const closeSidebar = () => setIsSidebarOpen(false);
 
   return (
     <>
-      <aside>
+      <aside
+        id="sidebar"
+        className={`sidebar${isSidebarOpen ? " is-open" : ""}`}
+        // Following a link or pressing Escape closes the drawer
+        onClick={(event) => {
+          if ((event.target as HTMLElement).closest("a")) closeSidebar();
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") closeSidebar();
+        }}
+      >
         <ThemeToggle />
         <DocumentTree categories={categories} documents={documents} />
       </aside>
-      <div>
-        <Header />
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/d/:documentId" element={<DocumentView />} />
-          <Route path="/c/:categoryId" element={<CategoryView />} />
-          <Route element={<AuthRoute navPath="/login" />}>
-            <Route path="/favorites" element={<FavoritesView />} />
-          </Route>
-          <Route element={<AuthRoute needsAdmin={true} />}>
-            <Route path="/admin" element={<AdminEditor />} />
-          </Route>
-        </Routes>
+      {isSidebarOpen && (
+        <div className="sidebar-backdrop" onClick={closeSidebar} />
+      )}
+      <div className="app-main">
+        <Header
+          isSidebarOpen={isSidebarOpen}
+          onMenuClick={() => setIsSidebarOpen(!isSidebarOpen)}
+        />
+        <main className="app-content">
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/d/:documentId" element={<DocumentView />} />
+            <Route path="/c/:categoryId" element={<CategoryView />} />
+            <Route element={<AuthRoute navPath="/login" />}>
+              <Route path="/favorites" element={<FavoritesView />} />
+            </Route>
+            <Route element={<AuthRoute needsAdmin={true} />}>
+              <Route path="/admin" element={<AdminEditor />} />
+            </Route>
+          </Routes>
+        </main>
       </div>
     </>
   );
