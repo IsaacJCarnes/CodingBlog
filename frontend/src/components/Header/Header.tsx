@@ -10,7 +10,7 @@ function Header() {
 
   return (
     <header className="site-header">
-      <h1>Coding Blog</h1>
+      <h1><Link to="/">Coding Blog</Link></h1>
       <nav className="site-header-actions">
         {isAdmin && (
           <Link to="/admin" className="btn btn-secondary">

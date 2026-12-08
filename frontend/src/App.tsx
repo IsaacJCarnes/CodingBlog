@@ -12,6 +12,7 @@ import FavoritesView from "./pages/FavoritesView";
 
 import AuthRoute from "./components/AuthRoute";
 import ThemeToggle from "./components/ThemeToggle";
+import HomePage from "./pages/HomePage";
 
 function App() {
   const { categories } = useCategories();
@@ -26,6 +27,7 @@ function App() {
       <div>
         <Header />
         <Routes>
+          <Route path="/" element={<HomePage />} />
           <Route path="/d/:documentId" element={<DocumentView />} />
           <Route path="/c/:categoryId" element={<CategoryView />} />
           <Route element={<AuthRoute navPath="/login" />}>
