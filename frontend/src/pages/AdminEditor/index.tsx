@@ -102,7 +102,7 @@ function AdminEditor() {
   };
 
   return (
-    <div className="admin-editor stack">
+    <div className="page admin-editor stack">
       <div className="admin-editor-types">
         {(["category", "document"] as const).map((type) => (
           <button

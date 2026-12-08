@@ -9,21 +9,24 @@ aside {
   padding: 15px 0px;
 }
 
-aside .themeBtn {
-  padding: 5px;
+aside .theme-btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
   margin: 5px;
+  padding: 5px;
   line-height: 1;
   color: var(--theme-btn-color);
   rotate: var(--theme-btn-rotation);
-  position: absolute;
-  text-align: center;
-  right: 5px;
-  top: 5px;
-  display: flex;
-  gap: 0px;
 }
 
 /* Layout */
+.page {
+  max-width: 640px;
+  margin: 0px auto;
+  text-align: left;
+}
+
 .stack,
 .field {
   display: flex;
@@ -69,7 +72,9 @@ textarea.input {
 
 /* Buttons */
 .btn {
+  display: inline-block;
   font: inherit;
+  text-decoration: none;
   cursor: pointer;
 }
 

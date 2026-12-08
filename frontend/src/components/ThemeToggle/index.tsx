@@ -7,7 +7,7 @@ function ThemeToggle() {
   return (
     <button
       type="button"
-      className="themeBtn btn btn-secondary"
+      className="theme-btn btn btn-secondary"
       aria-label={`Switch to ${nextTheme} theme`}
       onClick={() => setTheme(nextTheme)}
     >

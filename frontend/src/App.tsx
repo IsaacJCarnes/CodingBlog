@@ -7,6 +7,7 @@ import { useCategories } from "./context/CategoriesContext";
 import Header from "./components/Header/Header";
 import DocumentView from "./pages/DocumentView";
 import AdminEditor from "./pages/AdminEditor";
+import CategoryView from "./pages/CategoryView";
 
 import AuthRoute from "./components/AuthRoute";
 import ThemeToggle from "./components/ThemeToggle";
@@ -25,6 +26,7 @@ function App() {
         <Header />
         <Routes>
           <Route path="/d/:documentId" element={<DocumentView />} />
+          <Route path="/c/:categoryId" element={<CategoryView />} />
           <Route element={<AuthRoute needsAdmin={true} navPath="/"/>}>
             <Route path="/admin" element={<AdminEditor />} />
           </Route>

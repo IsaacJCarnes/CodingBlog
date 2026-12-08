@@ -16,19 +16,20 @@ function DocumentView() {
     return contentSections.map((section, index) => {
       //Return nextClass element if available
       if(nextClass === "url"){
-        const index = section.indexOf("~");
-        const first = index === -1 ? section : section.slice(0, index);
-        const second = index === -1 ? "" : section.slice(index + 1);
-        return <a href={second}>{first}</a>
+        const splitAt = section.indexOf("~");
+        const first = splitAt === -1 ? section : section.slice(0, splitAt);
+        const second = splitAt === -1 ? "" : section.slice(splitAt + 1);
+        nextClass = "";
+        return <a key={`section${index}`} href={second}>{first}</a>
       }
 
       //Decide nextClass section
       if (section == "codeblock") {
         nextClass = "codeblock";
-        return <></>;
+        return null;
       } else if(section == "url"){
         nextClass = "url"
-        return <></>;
+        return null;
       }
       const divClass = nextClass;
       nextClass = "";
