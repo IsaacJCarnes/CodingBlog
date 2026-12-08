@@ -5,10 +5,12 @@ import { type Category, type Document } from "../types";
 export const API_URL = import.meta.env.VITE_API_URL;
 export const CategoriesContext = createContext<{
   categories: Category[];
+  saveCategory: (values: Omit<Category, "_id">, id?: string) => Promise<void>;
 } | null>(null);
-export const DocumentsContext = createContext<{ documents: Document[] } | null>(
-  null,
-);
+export const DocumentsContext = createContext<{
+  documents: Document[];
+  saveDocument: (values: Omit<Document, "_id">, id?: string) => Promise<void>;
+} | null>(null);
 export const AuthContext = createContext<{
   isAuthenticated: boolean;
   isAdmin: boolean;
@@ -20,6 +22,22 @@ export const AuthContext = createContext<{
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
 } | null>(null);
+
+// Creates the item, or updates it when an id is given
+async function saveItem<T>(path: string, values: Omit<T, "_id">, id?: string) {
+  const response = id
+    ? await axios.put<T | null>(`${API_URL}/${path}/${id}`, values)
+    : await axios.post<T | null>(`${API_URL}/${path}`, values);
+  // The API responds with null when the id no longer exists
+  if (!response.data) throw new Error(`${path} not found`);
+  return response.data;
+}
+
+function addOrReplace<T extends { _id: string }>(items: T[], saved: T) {
+  return items.some((item) => item._id === saved._id)
+    ? items.map((item) => (item._id === saved._id ? saved : item))
+    : [...items, saved];
+}
 
 export function AppProvider({ children }: { children?: ReactNode }) {
   const [user, setUser] = useState({});
@@ -56,12 +74,27 @@ export function AppProvider({ children }: { children?: ReactNode }) {
     return () => controller.abort();
   }, []);
 
-  const register = async (username: string, email: string, password: string) => {
+  const saveCategory = async (values: Omit<Category, "_id">, id?: string) => {
+    const saved = await saveItem<Category>("category", values, id);
+    setCategories((current) => addOrReplace(current, saved));
+  };
+
+  const saveDocument = async (values: Omit<Document, "_id">, id?: string) => {
+    const saved = await saveItem<Document>("document", values, id);
+    setDocuments((current) => addOrReplace(current, saved));
+  };
+
+  const register = async (
+    username: string,
+    email: string,
+    password: string,
+  ) => {
     try {
-      const response = await axios.post(
-        `${API_URL}/register`,
-        { username, email, password },
-      );
+      const response = await axios.post(`${API_URL}/register`, {
+        username,
+        email,
+        password,
+      });
       setUser(response.data.user ?? response.data);
     } catch (err: any) {
       console.log(err.message);
@@ -71,10 +104,10 @@ export function AppProvider({ children }: { children?: ReactNode }) {
 
   const login = async (email: string, password: string) => {
     try {
-      const response = await axios.post(
-        `${API_URL}/login`,
-        { email, password },
-      );
+      const response = await axios.post(`${API_URL}/login`, {
+        email,
+        password,
+      });
       setUser(response.data.user ?? response.data);
     } catch (err: any) {
       console.log(err.message);
@@ -101,8 +134,8 @@ export function AppProvider({ children }: { children?: ReactNode }) {
         logout,
       }}
     >
-      <DocumentsContext.Provider value={{ documents }}>
-        <CategoriesContext.Provider value={{ categories }}>
+      <DocumentsContext.Provider value={{ documents, saveDocument }}>
+        <CategoriesContext.Provider value={{ categories, saveCategory }}>
           {children}
         </CategoriesContext.Provider>
       </DocumentsContext.Provider>
