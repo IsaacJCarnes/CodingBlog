@@ -1,12 +1,8 @@
 import express from "express";
 import jwt from "jsonwebtoken";
 import { authMiddleware } from "../utils/auth.js";
-
-
-// bring in our auth middleware
 import User from "../models/User.js";
 
-// setup our JWT Token secret & expiration time
 const secret = process.env.JWT_SECRET;
 const expiration = "2h";
 
@@ -36,51 +32,39 @@ router.post("/register", async (req, res) => {
     res.status(201).json(withToken(user));
   } catch (err) {
     if (err.code === 11000) {
-      return res.status(400).send("Username or email is already in use");
+      return res
+        .status(400)
+        .json({ message: "Username or email is already in use" });
     }
-    res.status(500).send("Something went wrong: " + err.message);
+    throw err;
   }
 });
 
 router.post("/login", async (req, res) => {
-  try {
-    if (!req.body.email || !req.body.password) {
-      throw new Error("Incomplete Data from request.");
-    }
-    const user = await User.findOne({ email: req.body.email });
-
-    if (!user) {
-      return res.status(400).json({ message: "Incorrect email or password" });
-    }
-
-    const correctPw = await user.isCorrectPassword(req.body.password);
-
-    if (!correctPw) {
-      return res.status(400).json({ message: "Incorrect email or password" });
-    }
-
-    res.json(withToken(user));
-  } catch (err) {
-    console.log(err);
-    res.status(500).send("Error: " + err.message);
+  if (!req.body.email || !req.body.password) {
+    return res.status(400).json({ message: "Email and password are required" });
   }
+  const user = await User.findOne({ email: req.body.email });
+  const correctPw = user && (await user.isCorrectPassword(req.body.password));
+
+  if (!correctPw) {
+    return res.status(400).json({ message: "Incorrect email or password" });
+  }
+
+  res.json(withToken(user));
 });
 
 // Adds or removes a document in the logged in user's favorites using MongoDB update operators
 const updateFavorites = (operator) => async (req, res) => {
-  try {
-    const user = await User.findByIdAndUpdate(
-      req.user._id,
-      { [operator]: { favorites: req.params.id } },
-      { returnDocument: "after" },
-    );
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
-    res.json(user.favorites);
-  } catch (err) {
-    res.status(500).json(err);
+  const user = await User.findByIdAndUpdate(
+    req.user._id,
+    { [operator]: { favorites: req.params.id } },
+    { returnDocument: "after" },
+  );
+  if (!user) {
+    return res.status(404).json({ message: "User not found" });
   }
+  res.json(user.favorites);
 };
 
 router.put("/favorites/:id", authMiddleware, updateFavorites("$addToSet"));

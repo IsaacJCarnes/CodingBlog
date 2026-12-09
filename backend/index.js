@@ -5,7 +5,7 @@ import connectDB from './config/connection.js'
 import userRoutes from "./routes/userRoutes.js"
 import categoryRoutes from "./routes/categoryRoutes.js"
 import documentRoutes from "./routes/documentRoutes.js"
-
+import { errorHandler } from "./utils/errors.js"
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -24,6 +24,8 @@ app.get('/test', (req, res) => {
 app.use("/", userRoutes);
 app.use("/category/", categoryRoutes)
 app.use("/document/", documentRoutes);
+app.use(errorHandler);
+
 
 try {
   await connectDB();
