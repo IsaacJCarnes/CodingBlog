@@ -1,23 +1,10 @@
 import { useState } from "react";
 import { useCategories } from "../../context/CategoriesContext";
 import { useDocuments } from "../../context/DocumentsContext";
-import { type Category } from "../../types";
-import { getErrorMessage } from "../../utils";
+import { getErrorMessage, getLineage, getLineageLabel } from "../../utils";
 import "./AdminEditor.css";
 
 type ItemType = "category" | "document";
-
-// The category followed by each of its parents up to the top level
-function getLineage(category: Category, categories: Category[]) {
-  const lineage: Category[] = [];
-  let current: Category | undefined = category;
-  while (current && !lineage.includes(current)) {
-    lineage.push(current);
-    const parentId: string | null | undefined = current.categoryParent;
-    current = categories.find(({ _id }) => _id === parentId);
-  }
-  return lineage;
-}
 
 function AdminEditor() {
   const { categories, saveCategory } = useCategories();
@@ -45,10 +32,7 @@ function AdminEditor() {
     .filter((lineage) => !category || !lineage.includes(category))
     .map((lineage) => ({
       id: lineage[0]._id,
-      label: lineage
-        .map(({ name }) => name)
-        .reverse()
-        .join(" / "),
+      label: getLineageLabel(lineage),
     }))
     .sort((a, b) => a.label.localeCompare(b.label));
 
@@ -211,7 +195,10 @@ function AdminEditor() {
               required
             />
             <small className="hint">
-              For a code block: <code>\codeblock\your code\</code>
+              Named sections with content include codeblock, url, heading: <code>\section name\section content\</code>
+            </small>
+            <small className="hint">
+              Named sections without content include br
             </small>
           </label>
         )}

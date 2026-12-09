@@ -1,28 +1,76 @@
-aside {
-  position: relative;
-  width: 200px;
-  display: flex;
-  flex-direction: column;
-  text-align: left;
-  border: solid var(--color-border);
-  border-width: 0px 2px 0px 0px;
-  padding: 15px 0px;
+/* App layout: on phones the sidebar is a drawer, from 768px it sits beside the content */
+.app-main {
+  flex-grow: 1;
+  min-width: 0px;
 }
 
-aside .theme-btn {
+.app-content {
+  padding: 0px var(--space-4) var(--space-5);
+}
+
+.sidebar {
+  position: fixed;
+  inset: 0px auto 0px 0px;
+  z-index: 20;
+  width: min(80vw, var(--sidebar-width));
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-2);
+  border-right: var(--border-width) solid var(--color-border);
+  background: var(--color-background);
+  text-align: left;
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition:
+    transform 0.2s ease,
+    visibility 0.2s;
+}
+
+.sidebar.is-open {
+  transform: none;
+  visibility: visible;
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0px;
+  z-index: 10;
+  background: rgb(0 0 0 / 40%);
+}
+
+.sidebar .theme-btn {
   position: absolute;
-  top: 5px;
-  right: 5px;
-  margin: 5px;
-  padding: 5px;
+  top: var(--space-2);
+  right: var(--space-2);
+  padding: var(--space-1);
   line-height: 1;
   color: var(--theme-btn-color);
   rotate: var(--theme-btn-rotation);
 }
 
-/* Layout */
+@media (min-width: 768px) {
+  .sidebar {
+    position: sticky;
+    top: 0px;
+    flex-shrink: 0;
+    width: var(--sidebar-width);
+    height: 100svh;
+    transform: none;
+    visibility: visible;
+    transition: none;
+  }
+
+  .sidebar-backdrop {
+    display: none;
+  }
+
+  .app-content {
+    padding: 0px var(--space-5) var(--space-6);
+  }
+}
+
+/* Page content */
 .page {
-  max-width: 640px;
+  max-width: var(--content-width);
   margin: 0px auto;
   text-align: left;
 }
@@ -34,32 +82,45 @@ aside .theme-btn {
 }
 
 .stack {
-  gap: 16px;
+  gap: var(--space-4);
+}
+
+/* Directory style lists */
+.directory {
+  margin: 0px 0px var(--space-4);
+  padding: 0px;
+  list-style: none;
+  font-family: monospace;
+  font-size: var(--font-size-base);
+  line-height: 1.8;
+}
+
+.directory-file::before {
+  content: " - ";
 }
 
 /* Form fields */
 .field,
 .field-checkbox {
-  gap: 4px;
-  font-size: 0.9rem;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
 }
 
 .field-checkbox {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .input {
   width: 100%;
-  box-sizing: border-box;
-  padding: 8px 10px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 4px;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
-  font-size: 1rem;
+  font-size: var(--font-size-base);
 }
 
 textarea.input {
@@ -85,11 +146,12 @@ textarea.input {
 
 .btn-primary,
 .btn-secondary {
-  padding: 8px 14px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 4px;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-text);
+  font-size: var(--font-size-sm);
 }
 
 .btn-primary,
@@ -113,10 +175,22 @@ textarea.input {
   text-decoration: underline;
 }
 
+.favorite-button > .btn-secondary[aria-pressed="true"] {
+  color: yellow;
+}
+
 .input:focus-visible,
 .btn:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .btn-primary,
+  .btn-secondary {
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--font-size-base);
+  }
 }
 
 /* Status messages */

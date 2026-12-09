@@ -2,7 +2,6 @@ import { Link, useParams } from "react-router-dom";
 import { useCategories } from "../../context/CategoriesContext";
 import { useDocuments } from "../../context/DocumentsContext";
 import { type Category, type Document } from "../../types";
-import "./CategoryView.css";
 
 type DirectoryProps = {
   parentId: string;
