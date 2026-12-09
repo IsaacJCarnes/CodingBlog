@@ -16,6 +16,9 @@ function DocumentView() {
     var nextClass = "";
     return contentSections.map((section, index) => {
       section = section.trim()
+      if(section === "br"){
+        return <br key={`section${index}`}/>
+      }
       //Return nextClass element if available
       if(nextClass === "url"){
         const splitAt = section.indexOf("~");

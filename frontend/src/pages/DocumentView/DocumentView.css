@@ -30,11 +30,13 @@
 .document {
   max-width: 100%;
   text-align: left;
-  white-space: pre; 
+  /* Text keeps its line breaks but wraps on small screens */
+  white-space: pre-wrap;
 }
 
 .codeblock {
   width: 100%;
+  white-space: pre;
   padding: var(--space-4);
   border-radius: var(--radius-sm);
   background: var(--color-code-background);

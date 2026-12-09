@@ -195,7 +195,10 @@ function AdminEditor() {
               required
             />
             <small className="hint">
-              For a code block: <code>\codeblock\your code\</code>
+              Named sections with content include codeblock, url, heading: <code>\section name\section content\</code>
+            </small>
+            <small className="hint">
+              Named sections without content include br
             </small>
           </label>
         )}
