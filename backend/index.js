@@ -1,11 +1,11 @@
 import 'dotenv/config'
-import './config/connection.js'
 import express from 'express'
 import cors from 'cors'
+import connectDB from './config/connection.js'
 import userRoutes from "./routes/userRoutes.js"
 import categoryRoutes from "./routes/categoryRoutes.js"
 import documentRoutes from "./routes/documentRoutes.js"
-
+import { errorHandler } from "./utils/errors.js"
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -24,5 +24,13 @@ app.get('/test', (req, res) => {
 app.use("/", userRoutes);
 app.use("/category/", categoryRoutes)
 app.use("/document/", documentRoutes);
+app.use(errorHandler);
 
-app.listen(PORT, () => console.log(`Listening on http://localhost:${PORT}`));
+
+try {
+  await connectDB();
+  app.listen(PORT, () => console.log(`Listening on http://localhost:${PORT}`));
+} catch (err) {
+  console.error("Could not connect to MongoDB:", err.message);
+  process.exit(1);
+}
