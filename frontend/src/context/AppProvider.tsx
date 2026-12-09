@@ -1,5 +1,5 @@
 import axios from "axios";
-import { useState, useEffect, type ReactNode } from "react";
+import { useCallback, useState, useEffect, type ReactNode } from "react";
 import { type Category, type Document, type Theme } from "../types";
 import useLocalStorage from "../hooks/useLocalStorage";
 
@@ -13,10 +13,8 @@ export const API_URL = import.meta.env.VITE_API_URL;
 // Creates the item, or updates it when an id is given
 async function saveItem<T>(path: string, values: Omit<T, "_id">, id?: string) {
   const response = id
-    ? await axios.put<T | null>(`${API_URL}/${path}/${id}`, values)
-    : await axios.post<T | null>(`${API_URL}/${path}`, values);
-  // The API responds with null when the id no longer exists
-  if (!response.data) throw new Error(`${path} not found`);
+    ? await axios.put<T>(`${API_URL}/${path}/${id}`, values)
+    : await axios.post<T>(`${API_URL}/${path}`, values);
   return response.data;
 }
 
@@ -24,6 +22,15 @@ function addOrReplace<T extends { _id: string }>(items: T[], saved: T) {
   return items.some((item) => item._id === saved._id)
     ? items.map((item) => (item._id === saved._id ? saved : item))
     : [...items, saved];
+}
+
+function getTokenExpiry(token: string) {
+  try {
+    const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(payload)).exp * 1000;
+  } catch {
+    return 0;
+  }
 }
 
 const systemTheme: Theme = window.matchMedia("(prefers-color-scheme: dark)")
@@ -40,27 +47,19 @@ export function AppProvider({ children }: { children?: ReactNode }) {
 
   useEffect(() => {
     const controller = new AbortController();
+    const options = { signal: controller.signal };
 
-    const fetchData = async () => {
-      try {
-        const foundCategories = await axios.get(`${API_URL}/category`, {
-          signal: controller.signal,
-        });
-        const foundDocuments = await axios.get(`${API_URL}/document`, {
-          signal: controller.signal,
-        });
-        if (foundCategories.data && foundDocuments.data) {
-          setCategories(foundCategories.data);
-          setDocuments(foundDocuments.data);
-        }
-      } catch (err: any) {
-        if (err.name !== "CanceledError") {
-          console.log(err.message);
-        }
-      }
-    };
-
-    fetchData();
+    Promise.all([
+      axios.get<Category[]>(`${API_URL}/category`, options),
+      axios.get<Document[]>(`${API_URL}/document`, options),
+    ])
+      .then(([foundCategories, foundDocuments]) => {
+        setCategories(foundCategories.data);
+        setDocuments(foundDocuments.data);
+      })
+      .catch((err) => {
+        if (!axios.isCancel(err)) console.error(err.message);
+      });
 
     return () => controller.abort();
   }, []);
@@ -74,15 +73,6 @@ export function AppProvider({ children }: { children?: ReactNode }) {
     const saved = await saveItem<Document>("document", values, id);
     setDocuments((current) => addOrReplace(current, saved));
   };
-
-  // Sends the saved login token with every request
-  useEffect(() => {
-    if (token) {
-      axios.defaults.headers.common.Authorization = `Bearer ${token}`;
-    } else {
-      delete axios.defaults.headers.common.Authorization;
-    }
-  }, [token]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -100,7 +90,35 @@ export function AppProvider({ children }: { children?: ReactNode }) {
   const login = (email: string, password: string) =>
     authenticate("login", { email, password });
 
-  const logout = () => setStorageItems({ user: undefined, token: undefined });
+  const logout = useCallback(
+    () => setStorageItems({ user: undefined, token: undefined }),
+    [setStorageItems],
+  );
+
+  // Sends the saved login token with every request, and logs out when it expires
+  useEffect(() => {
+    if (!token) {
+      delete axios.defaults.headers.common.Authorization;
+      return;
+    }
+    const timeLeft = getTokenExpiry(token) - Date.now();
+    if (timeLeft <= 0) {
+      logout();
+      return;
+    }
+    axios.defaults.headers.common.Authorization = `Bearer ${token}`;
+    const timer = setTimeout(logout, timeLeft);
+    return () => clearTimeout(timer);
+  }, [token, logout]);
+
+  // Logs out if the server ever rejects the token
+  useEffect(() => {
+    const interceptor = axios.interceptors.response.use(undefined, (err) => {
+      if (err.response?.status === 401) logout();
+      return Promise.reject(err);
+    });
+    return () => axios.interceptors.response.eject(interceptor);
+  }, [logout]);
 
   // Ids of the logged in user's favorite documents
   const favorites: string[] = user?.favorites ?? [];
