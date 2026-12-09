@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, Navigate } from "react-router-dom";
 import "./App.css";
 
 import DocumentTree from "./components/DocumentTree/DocumentTree";
@@ -51,12 +51,13 @@ function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/d/:documentId" element={<DocumentView />} />
             <Route path="/c/:categoryId" element={<CategoryView />} />
-            <Route element={<AuthRoute/>}>
+            <Route element={<AuthRoute />}>
               <Route path="/favorites" element={<FavoritesView />} />
             </Route>
             <Route element={<AuthRoute needsAdmin={true} />}>
               <Route path="/admin" element={<AdminEditor />} />
             </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
       </div>
