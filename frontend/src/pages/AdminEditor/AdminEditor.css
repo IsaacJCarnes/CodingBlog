@@ -1,20 +1,16 @@
-.admin-editor {
-  padding: 0px 0px 24px 20px;
-}
-
 .admin-editor form {
-  padding-top: 16px;
-  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--color-border);
 }
 
 .admin-editor-types {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .admin-editor .admin-editor-content {
   font-family: monospace;
-  font-size: 0.9rem;
+  font-size: var(--font-size-sm);
 }
 
 .admin-editor-save {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 type Storage = Record<string, any>;
 
@@ -14,12 +14,15 @@ function readStorage(storageName: string): Storage {
 const useLocalStorage = (storageName = "storedData") => {
   const [storageData, setStorage] = useState(() => readStorage(storageName));
 
-  const setStorageItems = (items: Storage) =>
-    setStorage((previousStorage) => {
-      const newStorage = { ...previousStorage, ...items };
-      window.localStorage.setItem(storageName, JSON.stringify(newStorage));
-      return newStorage;
-    });
+  const setStorageItems = useCallback(
+    (items: Storage) =>
+      setStorage((previousStorage) => {
+        const newStorage = { ...previousStorage, ...items };
+        window.localStorage.setItem(storageName, JSON.stringify(newStorage));
+        return newStorage;
+      }),
+    [storageName],
+  );
 
   const setStorageItem = (name: string, value: any) =>
     setStorageItems({ [name]: value });
